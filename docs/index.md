@@ -2,7 +2,9 @@
 
 Continuous Intelligence | Project 06 | Example Report
 
-## Overview
+## Example Project
+
+### Overview
 
 This project integrates signal design,
 anomaly detection, and system assessment
@@ -12,7 +14,7 @@ The objective is to transform operational measurements
 into interpretable indicators of system behavior
 and produce an overall assessment of system state.
 
-## Data
+### Data
 
 The example dataset contains 60 observations
 of system activity.
@@ -28,25 +30,25 @@ errors and response times.
 
 [View Example Dataset](https://github.com/denisecase/cintel-06-continuous-intelligence/blob/main/data/system_metrics.csv)
 
-## Methods
+### Methods
 
 The pipeline applies three analytical steps.
 
-### 1. Signal Design
+#### 1. Signal Design
 
 Raw measurements are transformed into:
 
 - Error rate: errors divided by requests.
 - Average latency: total latency divided by requests.
 
-### 2. Anomaly Detection
+#### 2. Anomaly Detection
 
 Individual observations are flagged when:
 
 - Error rate exceeds 5%, or
 - Average latency exceeds 40 milliseconds.
 
-### 3. System Assessment
+#### 3. System Assessment
 
 The pipeline calculates mean values
 across all observations.
@@ -56,7 +58,7 @@ It classifies the overall system state as:
 - `STABLE` when neither mean signal exceeds its threshold.
 - `DEGRADED` when either mean signal exceeds its threshold.
 
-## Results
+### Results
 
 The example produces the following assessment.
 
@@ -72,6 +74,57 @@ The pipeline also identifies **7 anomalous observations**
 using its individual-observation thresholds.
 
 [View System Assessment](https://github.com/denisecase/cintel-06-continuous-intelligence/blob/main/artifacts/system_assessment.csv)
+
+### Interpretation
+
+The overall assessment is `STABLE`
+because the average error rate and latency
+remain below their configured thresholds.
+
+However, several individual observations
+exceed the anomaly thresholds.
+
+This distinction is important.
+
+A system may appear stable when summarized
+across an entire observation period
+while experiencing shorter episodes
+of degraded performance.
+
+Monitoring should consider both overall
+conditions and localized anomalies.
+
+### Limitations
+
+The example assessment is based on aggregate
+means and fixed thresholds.
+
+It does not yet incorporate rolling-window analysis,
+reference-period drift comparisons,
+or persistent alerting.
+
+The final assessment artifact contains summary metrics
+but does not preserve the individual anomaly records.
+
+A more complete system could retain
+observation-level evidence and combine
+rolling monitoring, drift detection,
+and system-state classification.
+
+### Conclusion
+
+Continuous intelligence connects measurements,
+signals, analytical rules, and interpretation.
+
+The example demonstrates how several techniques
+can contribute to an assessment of system behavior.
+
+Its most important finding is that
+**an overall stable classification does not guarantee
+that every observation was within acceptable limits.**
+
+Effective monitoring requires both summary assessments
+and sufficient detail to investigate anomalous conditions.
 
 ## Perform Initial Technical Modification
 
@@ -98,56 +151,38 @@ Replace this with a description of what you observed after making the change.
 Did it match your prediction?
 Briefly explain.
 
-## Interpretation
+## Custom Project
 
-The overall assessment is `STABLE`
-because the average error rate and latency
-remain below their configured thresholds.
+Complete the sections that fit this project.
+Leave the others for later.
 
-However, several individual observations
-exceed the anomaly thresholds.
+### System and Question
 
-This distinction is important.
+Replace this with the system you are monitoring and your question.
 
-A system may appear stable when summarized
-across an entire observation period
-while experiencing shorter episodes
-of degraded performance.
+### Data
 
-Monitoring should consider both overall
-conditions and localized anomalies.
+Replace this with a description of your observations.
 
-## Limitations
+### Signals
 
-The example assessment is based on aggregate
-means and fixed thresholds.
+Replace this with the signals you calculated and why they are useful.
 
-It does not yet incorporate rolling-window analysis,
-reference-period drift comparisons,
-or persistent alerting.
+### Detection Rules
 
-The final assessment artifact contains summary metrics
-but does not preserve the individual anomaly records.
+Replace this with your thresholds and why they are reasonable.
 
-A more complete system could retain
-observation-level evidence and combine
-rolling monitoring, drift detection,
-and system-state classification.
+### Change Over Time
 
-## Conclusion
+Replace this with your rolling windows or baseline comparison.
 
-Continuous intelligence connects measurements,
-signals, analytical rules, and interpretation.
+### Assessment
 
-The example demonstrates how several techniques
-can contribute to an assessment of system behavior.
+Replace this with what the evidence says about the system.
 
-Its most important finding is that
-**an overall stable classification does not guarantee
-that every observation was within acceptable limits.**
+### Limitations
 
-Effective monitoring requires both summary assessments
-and sufficient detail to investigate anomalous conditions.
+Replace this with what your approach could miss.
 
 ## Documentation Index
 
