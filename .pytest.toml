@@ -1,33 +1,19 @@
 # ============================================================
-# .pytest.toml (ALL-PY-SRC-REPOS)
+# SHARED STANDARD: DO NOT EDIT WITHOUT EXPLICIT AUTHORIZATION
+# SOURCE: https://github.com/pup-pack/templates
 # ============================================================
-# Updated: 2026-10-11
+# .pytest.toml (ALL-PY-SRC-REPOS)
+# REQ: To keep local changes, add CUSTOM to the line above.
+#      pup-up will then skip updates to this file.
+# ============================================================
+# Updated: 2026-12-31
 #
-# WHAT: A TOML configuration file for pytest, a Python testing framework.
-#       pytest discovers and executes automated tests to verify code behavior.
-#
-# WHEN: Use in Python projects with source code under src/ and automated tests.
-#       pytest reads this file automatically when running tests.
-#
-# WHY: Maintain consistent test discovery, coverage reporting,
-#      and validation settings across professional Python projects.
-#
-# HOW: Open a terminal in the repository root and run:
-#
-#      uv run pytest
-#
-# TOOLS: pytest discovers and executes Python tests.
-#        pytest-cov measures how much project code is exercised by tests.
-#
-# SKILLS: Automated testing, test discovery, code coverage,
-#         Python validation, and configuration management.
-#
+# WHY: Keep test discovery, coverage, and validation settings consistent.
 # REQ: Python projects using this configuration require pytest 9 or later.
-#
-# OBS: Coverage reports identify tested and untested lines of source code.
 # OBS: Tests fail when measured coverage is below the configured threshold.
-#
 # CUSTOM: Adjust the coverage threshold to meet project requirements.
+#
+# HOW: uv run python -m pytest
 # ============================================================
 
 [pytest]
@@ -48,7 +34,14 @@ pythonpath = ["src"]
 
 # === TEST EXECUTION AND COVERAGE ===
 
+# WHY: Catch misspelled settings and markers, and unexpected passes.
+strict = true
+
+# WHY: Show log messages when a test fails.
+log_level = "INFO"
+
 addopts = [
+    "-ra",                       # WHY: List skipped and failed tests with reasons.
     "--cov=src",                 # WHY: Measure coverage of Python source code.
     "--cov-fail-under=20",       # WHY: Establish a minimum coverage threshold.
     "--cov-report=term-missing", # WHY: Report lines not exercised by tests.

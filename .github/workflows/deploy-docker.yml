@@ -32,13 +32,13 @@ jobs:
       # ============================================================
 
       - name: Job 1 A1) Checkout repository code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
         # WHY: Required so all subsequent steps can access repo files.
 
       - name: Job 1 A2) Install uv (with caching and uv.lock awareness)
-        uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
           # WHY: Cache uv-managed artifacts for faster subsequent runs.
@@ -91,7 +91,7 @@ jobs:
       # ============================================================
 
       - name: Job 2 A1) Checkout repository code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
         # WHY: Required so all subsequent steps can access repo files.
@@ -108,7 +108,7 @@ jobs:
 
     steps:
       - name: Job 3 A1) Checkout repository code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
         # WHY: Required so all subsequent steps can access repo files.

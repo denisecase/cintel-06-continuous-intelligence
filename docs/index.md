@@ -73,6 +73,31 @@ using its individual-observation thresholds.
 
 [View System Assessment](https://github.com/denisecase/cintel-06-continuous-intelligence/blob/main/artifacts/system_assessment.csv)
 
+## Perform Initial Technical Modification
+
+Be specific.
+Plan an experiment and use the sections below to communicate it.
+This is a small change to see if we can change something
+mostly safe and still keep the application running:
+
+### Changed
+
+Replace this with a description of what you changed.
+
+### Why
+
+Replace this with a description of why you chose that.
+
+### Predicted
+
+Replace this with a description of what you expected would happen.
+
+### What Happened
+
+Replace this with a description of what you observed after making the change.
+Did it match your prediction?
+Briefly explain.
+
 ## Interpretation
 
 The overall assessment is `STABLE`
@@ -141,6 +166,6 @@ and sufficient detail to investigate anomalous conditions.
 ## Project Resources
 
 - [Project Instructions](project-instructions.md)
-- [Professional Python Guide](https://denisecase.github.io/pro-analytics-02/)
+- [EPIC Workflows](https://professional-analytics.github.io/epic/)
 - [Professional Python Project Explainer](https://pup-pack.github.io/professional-python-project-explainer/).
 - [Suggested Datasets](https://denisecase.github.io/pro-analytics-02/reference/datasets/cintel/)

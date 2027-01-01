@@ -1,5 +1,6 @@
 # cintel-06-continuous-intelligence
 
+[![EPIC Workflows](https://img.shields.io/badge/EPIC--Workflows-epic-green)](https://professional-analytics.github.io/epic/)
 [![Python 3.14](https://img.shields.io/badge/python-3.14%2B-blue?logo=python)](pyproject.toml)
 [![CI](https://github.com/denisecase/cintel-06-continuous-intelligence/actions/workflows/ci-python-zensical.yml/badge.svg)](https://github.com/denisecase/cintel-06-continuous-intelligence/actions/workflows/ci-python-zensical.yml)
 [![Documentation](https://img.shields.io/badge/docs-site-blue?logo=github)](https://denisecase.github.io/cintel-06-continuous-intelligence/)
@@ -59,10 +60,15 @@ Explore these project components:
 - [.github/workflows/](.github/workflows/) - automated checks and documentation deployment.
 - [docs/](docs/) - project documentation.
 
-## Run the Project
+## Get Started
 
-Follow the [Professional Python Workflow Guide](https://denisecase.github.io/pro-analytics-02/)
-to set up your machine and project environment.
+1. Complete [Setup](https://professional-analytics.github.io/setup/).
+2. Follow the [EPIC Workflows](https://professional-analytics.github.io/epic/).
+3. See the [Project Instructions](./docs/project-instructions.md) for this project.
+
+For a short list of commands, see [CONTRIBUTING.md](./CONTRIBUTING.md).
+
+## Run the Project
 
 From a VS Code terminal in the project root:
 
@@ -76,7 +82,7 @@ From a VS Code terminal in the project root
 (hit CTRL + c to quit):
 
 ```shell
-uv run marimo run  src/cintel/app.py
+uv run marimo run src/cintel/app.py
 ```
 
 ## Results
@@ -109,7 +115,7 @@ and the logging system works.
 Run the automated tests:
 
 ```shell
-uv run pytest
+uv run python -m pytest
 ```
 
 ## Project Documentation
@@ -132,67 +138,8 @@ GitHub Actions include:
 
 ## Developer Reference
 
-Follow the
-[Professional Python Workflow Guide](https://denisecase.github.io/pro-analytics-02/)
-for **detailed instructions and troubleshooting**.
-
-### Initialize and Update the Python Environment
-
-With the project open in VS Code, open a VS Code terminal.
-Paste each command and hit Enter or Return after to run it.
-
-```shell
-uvx pup-clean --delete
-uv self update
-uv python pin 3.14
-uv python install
-uv lock --upgrade
-uv sync
-uv audit
-```
-
-### Set Up and Run Git Hooks
-
-Set up and run the git hooks to perform
-basic checks automatically before
-any changes get pushed to GitHub.
-
-In the VS Code terminal,
-paste each command and hit Enter or Return after to run it.
-
-```shell
-uvx prek install --force
-uvx prek update --freeze --cooldown-days 7
-
-git add -A
-uvx prek run --all-files
-# repeat if changes were made
-uvx prek run --all-files
-```
-
-### Run Common Chores
-
-Run linters, formatters, type checks, tests, and
-build the documentation.
-
-```shell
-uv run ruff check . --fix
-uv run ruff format .
-
-uv run ty check
-uv run python -m pytest
-uv run python -m zensical build
-```
-
-### Git add-commit-push to GitHub
-
-After making useful changes, save your work to GitHub.
-
-```shell
-git add -A
-git commit -m "describe your changes in quotes"
-git push -u origin main
-```
+For the commands used to set up, check, and save this project,
+see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Developer Notes
 
@@ -214,6 +161,6 @@ testing, documentation, and code quality.
 ## Links
 
 - [Hosted Documentation](https://denisecase.github.io/cintel-06-continuous-intelligence/)
-- [Professional Python Workflow Guide](https://denisecase.github.io/pro-analytics-02/)
+- [EPIC Workflows](https://professional-analytics.github.io/epic/)
 - [Citation](CITATION.cff)
 - [License](LICENSE)

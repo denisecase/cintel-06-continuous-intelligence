@@ -1,34 +1,20 @@
 // ============================================================
-// .vscode/extensions.json (ALL-PY-SRC-REPOS)
+// SHARED STANDARD: DO NOT EDIT WITHOUT EXPLICIT AUTHORIZATION
+// SOURCE: https://github.com/pup-pack/templates
 // ============================================================
-// Updated: 2026-10-11
+// .vscode/extensions.json (ALL-PY-SRC-REPOS)
+// REQ: To keep local changes, add CUSTOM to the line above.
+//      pup-up will then skip updates to this file.
+// ============================================================
+// Updated: 2026-12-31
 //
-// WHAT: A configuration file recommending Visual Studio Code extensions.
-//       VS Code extensions add capabilities such as formatting, debugging,
-//       documentation previews, syntax highlighting, and code assistance.
-//       JSONC is JSON with comments, supported by VS Code configuration files.
-//
-// WHEN: Use in professional projects to recommend a consistent set of
-//       development tools for everyone working on the project.
-//
-// WHY: Professional teams often establish recommended development tools.
-//      Shared recommendations make project setup easier, help contributors
-//      work consistently, and reduce configuration problems.
-//      Other extensions may be used according to individual preferences.
-//
-// HOW: VS Code reads this file when the project folder is opened.
-//      It may prompt users to install the recommended extensions.
-//      Recommendations are optional and do not install extensions automatically.
-//      Optional unwanted recommendations are extensions the project discourages;
-//      they do not prevent users from installing them.
-//
-// SKILLS: VS Code, editor extensions, development environments,
-//         project configuration, and team collaboration.
-//
+// WHY: Recommend a consistent set of tools to everyone working on the project.
 // REQ: Recommended extensions SHOULD support Windows, macOS, and Linux.
 // REQ: Extensions required by settings.json SHOULD be recommended here.
-// OBS: This is the shared baseline for all repositories.
-//      Language-specific extensions may be added for particular project types.
+// OBS: Recommendations are optional; VS Code asks before installing any.
+// OBS: "unwantedRecommendations" lists extensions the project discourages.
+// CUSTOM: Start with this base and add project-specific tools as needed;
+//         mark the file name line with (ALL-PY-SRC-REPOS-CUSTOM).
 // ============================================================
 {
   "recommendations": [

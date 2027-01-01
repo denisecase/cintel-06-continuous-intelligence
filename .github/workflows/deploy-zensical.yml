@@ -1,127 +1,159 @@
 # ============================================================
-# .github/workflows/deploy-zensical.yml (ALL-PY-REPOS)
+# SHARED STANDARD: DO NOT EDIT WITHOUT EXPLICIT AUTHORIZATION
+# SOURCE: https://github.com/pup-pack/templates
 # ============================================================
-# Updated: 2026-10-11
+# .github/workflows/deploy-zensical.yml (ALL-PY-REPOS)
+# REQ: To keep local changes, add CUSTOM to the line above.
+#      pup-up will then skip updates to this file.
+# ============================================================
+# Updated: 2026-12-31
 #
-# WHAT: A GitHub Actions workflow that automatically publishes project documentation.
-#       GitHub Actions is GitHub's built-in project automation service.
-#       This YAML file tells GitHub what commands to run and when to run them.
-#
-# WHEN: Use for projects that use Python tooling and Zensical to publish a
-#       professional documentation website describing the project,
-#       its data, methods, processes, and results.
-#       Projects do not need a src/ Python application.
-#
-# TRIGGER: Runs automatically when changes are pushed to the main branch.
-#          It can also be started manually from the GitHub Actions tab.
-#
-# WHY: Publishing documentation makes project work accessible to others.
-#      Automated deployment keeps the public website current without
-#      requiring the developer to rebuild and upload it manually.
-#
-# CI/CD: Continuous Integration (CI) automatically checks changes.
-#        Continuous Delivery/Deployment (CD) prepares or publishes work.
-#        This workflow performs CD by building and publishing the website.
-#        A separate workflow handles CI.
-#
-# SKILLS: Git, GitHub, GitHub Actions, CI/CD, automated deployment,
-#         project automation, and professional documentation.
-#
-# TOOLS: Zensical builds the documentation website.
-#        GitHub Pages hosts the published website.
-#
+# WHY: Build and deploy documentation to GitHub Pages on pushes to main.
 # REQ: Repository MUST contain .python-version, uv.lock, and zensical.toml.
 # REQ: Repository Settings > Pages > Build and deployment > Source:
 #      GitHub Actions.
 # REQ: Deployment MUST use the committed uv.lock without updating it.
+# OBS: This workflow uses no caches, on purpose. The reasons are at each setting.
+#      Read them before turning a cache on to save time.
+# OBS: Projects do not need a src/ Python application.
+# OBS: When pyproject.toml lists marimo, each marimo notebook is also
+#      published on the site (see step C1). No other setup is needed.
+# OBS: If .github/workflows/deploy-zensical-ga-ai.yml exists, that workflow
+#      publishes the site instead, and this workflow skips with a notice (A2).
+#      Each deploy workflow works on its own; neither waits for the other.
 # ============================================================
 
-# Name shown in the repo Actions tab.
+# ============================================================
+# === ACTIONS TAB NAME FOR THIS WORKFLOW ===
+# ============================================================
+
 name: Docs Deploy (Zensical)
+
+# ============================================================
+# === TRIGGER ON ===
+# ============================================================
 
 on:
   push:
     branches: [main] # WHY: Deploy docs on every push to GitHub branch `main`.
   workflow_dispatch: # WHY: Allow manual trigger from Actions tab.
 
+# ============================================================
+# === PERMISSIONS/CONCURRENCY/ENVIRONMENT ===
+# ============================================================
+
 permissions:
-  contents: read # WHY: Needed to checkout code.
-  pages: write # WHY: Required to deploy to GitHub Pages.
-  id-token: write # WHY: Required by deploy-pages for OIDC authentication.
+  # WHY: Establish least-privilege defaults.
+  # Jobs explicitly request additional permissions as needed.
+  contents: read
 
 concurrency:
   group: github-pages
-  cancel-in-progress: false
+  cancel-in-progress: true
   # WHY: GitHub Pages is a shared deployment target.
-  # OBS: Do not cancel an in-progress Pages deployment with another deployment.
+  # OBS: A newer deployment supersedes an earlier deployment.
 
 env:
   PYTHONUNBUFFERED: "1" # WHY: Real-time log output in CI.
   PYTHONIOENCODING: "utf-8" # WHY: Consistent encoding across platforms.
   UV_FROZEN: "1" # WHY: Deployment MUST use uv.lock without updating it.
 
+# ============================================================
+# === JOBS ===
+# ============================================================
+
 jobs:
-  docs:
-    name: Deploy Documentation site
+
+  # ============================================================
+  # === JOB: BUILD DOCS ===
+  # ============================================================
+
+  build-docs:
+    name: build docs site
     runs-on: ubuntu-latest
     timeout-minutes: 30 # WHY: Fail fast if a step hangs unexpectedly.
+    outputs:
+      docs: ${{ steps.docs_check.outputs.present }}
+      # WHY: Tell the deploy job whether there is anything to deploy.
+    # environment:
+    #   name: github-pages
+    #   # WHY: Identify the required GitHub Pages deployment environment.
+    #   # OBS: A warning that the value is not valid is fine. It's a VS Code thing.
 
     steps:
       # ============================================================
-      # A) ASSEMBLE: Checkout code and set up environment
+      # === STEPS: ASSEMBLE ===
       # ============================================================
 
       - name: A1) Checkout repository code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          persist-credentials: false
-          # WHY: Required so all subsequent steps can access repo files.
+          persist-credentials: false # WHY: Subsequent steps do not need Git credentials.
+        # WHY: Required so all subsequent steps can access repo files.
 
-      - name: A2) Configure GitHub Pages
-        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
+      - name: A2) Check for zensical.toml and an alternative deploy
+        id: docs_check
+        run: |
+          if [ -f ".github/workflows/deploy-zensical-ga-ai.yml" ]; then
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Docs deploy skipped::deploy-zensical-ga-ai.yml publishes this site."
+            echo "Docs deploy skipped. deploy-zensical-ga-ai.yml publishes this site." >> "$GITHUB_STEP_SUMMARY"
+          elif [ -f "zensical.toml" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Docs deploy skipped::To build docs, add zensical.toml to the project root folder."
+            echo "Docs deploy skipped. To build docs, add zensical.toml to the project root folder." >> "$GITHUB_STEP_SUMMARY"
+          fi
+        # WHY: Skip with a clear notice (not a failure) when the project has no docs yet.
+        # WHY: Skip when the GA + AI deploy is present, so only one workflow
+        #      publishes the site and the GA + AI version is never overwritten.
+
+      - name: A3) Configure GitHub Pages
+        if: steps.docs_check.outputs.present == 'true'
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
         # WHY: Sets Pages metadata used by upload-pages-artifact and deploy-pages.
         # OBS: Must run before the build step so base URL is available if needed.
 
-      - name: A3) Install uv (with caching and uv.lock awareness)
-        uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+      - name: A4) Install uv (without a cache)
+        if: steps.docs_check.outputs.present == 'true'
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          enable-cache: true
-          cache-dependency-glob: "uv.lock"
-          # WHY: Invalidate dependency cache when the committed lockfile changes.
+          enable-cache: false
+          # WHY: Docs deploys use no caches. Old cached files have broken builds before,
+          #      and a slower build is better than publishing out-of-date pages.
 
-      - name: A4) Install project Python
+      - name: A5) Install project Python
+        if: steps.docs_check.outputs.present == 'true'
         run: uv python install
         # WHY: Ensures the Python version declared in .python-version is available.
         # OBS: uv manages the interpreter locally in the CI environment.
 
-      - name: A5) Install dependencies from committed lockfile
-        run: uv sync --frozen
+      - name: A6) Install dependencies from committed lockfile
+        if: steps.docs_check.outputs.present == 'true'
+        run: uv sync --frozen # Use committed lockfile without updating it.
         # WHY: Install dependencies from the committed uv.lock without updating it.
 
-      - name: A6) Show tool versions
+      - name: A7) Show tool versions
+        if: steps.docs_check.outputs.present == 'true'
         run: |
           uv --version
           uv run python --version
-          if [ -f "zensical.toml" ]; then
-            uv run python -m zensical --version
-          fi
+          uv run python -m zensical --version
         # WHY: Version output makes deployment logs easier to debug when tools change.
 
       # ============================================================
-      # D) DEPLOY: Build and publish docs
+      # === STEPS: BUILD DOCS ===
       # ============================================================
-      - name: D1) Build docs with Zensical
-        run: |
-          if [ ! -f "zensical.toml" ]; then
-            echo "zensical.toml not found; refusing to deploy." >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
-          uv run python -m zensical build
-        # WHY: Hard-fail if zensical.toml is missing rather than deploying nothing.
-        # OBS: In CI (ci-python-zensical.yml) the missing config is a soft skip.
-        #      Here it is a hard failure because a deploy without docs is wrong.
 
-      - name: D2) Verify site output exists
+      - name: B1) Build docs with Zensical
+        if: steps.docs_check.outputs.present == 'true'
+        run: uv run python -m zensical build
+        # WHY: Build the static site from the docs/ folder.
+        # OBS: Runs only when zensical.toml exists (see A2).
+
+      - name: B2) Verify site output exists
+        if: steps.docs_check.outputs.present == 'true'
         run: |
           if [ ! -d "site" ]; then
             echo "## Documentation build output missing" >> "$GITHUB_STEP_SUMMARY"
@@ -133,15 +165,85 @@ jobs:
         # OBS: Zensical outputs to site/ by default; update this path if zensical.toml
         #      configures a different output directory.
 
-      - name: D3) Upload Pages artifact
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+      # ============================================================
+      # === STEPS: CREATE MARIMO NOTEBOOKS (IF AVAILABLE) ===
+      # ============================================================
+      # WHY: A marimo notebook can run Python in the browser (WebAssembly).
+      #      It is an advanced extra, so it must never block the docs.
+      # REQ: Runs only when pyproject.toml lists marimo.
+      # OBS: Every committed .py file containing marimo.App( is published
+      #      at /<file name>/ on the docs site (app.py -> /app/).
+      # OBS: Files in a public/ folder next to a notebook are bundled with it.
+
+      - name: C1) Export marimo notebooks (skipped with a warning if one fails)
+        if: steps.docs_check.outputs.present == 'true'
+        run: |
+          if ! grep -q '"marimo' pyproject.toml; then
+            exit 0
+          fi
+          uv sync --frozen --all-groups || {
+            echo "::warning title=marimo skipped::Could not install all dependency groups."
+            exit 0
+          }
+          git ls-files '*.py' | xargs -r grep -l 'marimo.App(' | while read -r nb; do
+            name="$(basename "$nb" .py)"
+            if [ -e "site/$name" ]; then
+              echo "::warning title=marimo notebook skipped::site/$name already exists ($nb)."
+            elif uv run marimo export html-wasm --mode run --no-show-code --no-sandbox "$nb" -o "site/$name"; then
+              echo "marimo notebook $nb published at /$name/." >> "$GITHUB_STEP_SUMMARY"
+            else
+              rm -rf "site/$name"
+              echo "::warning title=marimo notebook skipped::$nb failed to export; docs still deploy."
+            fi
+          done
+        # WHY: --all-groups installs marimo whether it is a dependency or in a group.
+        # WHY: --no-sandbox uses the project environment and never stops to ask.
+
+      - name: C2) Upload Pages artifact
+        if: steps.docs_check.outputs.present == 'true'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site
         # WHY: Packages the built static site for the deploy-pages action.
-        # OBS: path must match the output directory verified in D2.
+        # OBS: path must match the output directory verified in B2.
 
-      - name: D4) Deploy to GitHub Pages
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+  # ============================================================
+  # === JOB: DEPLOY DOCS ===
+  # ============================================================
+
+  deploy-docs:
+    name: Deploy Documentation to GitHub Pages
+    if: success() && needs.build-docs.outputs.docs == 'true'
+    # WHY: Deploy only if the build-docs job succeeded and found docs to build.
+    needs: build-docs # WHY: Deploy only the artifact uploaded by the build-docs job.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10 # WHY: Fail fast if a step hangs unexpectedly.
+
+    permissions:
+      pages: write # WHY: Required to deploy to GitHub Pages.
+      id-token: write # WHY: Required by deploy-pages for OIDC authentication.
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+      # WHY: deploy-pages deploys to the github-pages environment.
+      # OBS: Separate job avoids the artifact-listing race that can occur when
+      #      deploy-pages runs immediately after upload in the same job.
+      # WHY: The environment URL is dynamically set based on the deployment output.
+
+    steps:
+      # ============================================================
+      # === STEPS: DOCS DEPLOY ===
+      # ============================================================
+
+      - name: D1) Allow artifact availability to propagate
+        run: sleep 10
+        # WHY: Mitigate intermittent GitHub artifact retrieval failures
+        #      immediately after successful artifact uploads.
+        # OBS: Kept alongside the separate deploy job as a second safeguard.
+
+      - name: D2) Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         # WHY: Publishes the uploaded artifact to GitHub Pages.
-        # OBS: Requires pages: write and id-token: write permissions (set above).
         # OBS: The deployed URL is shown in the Actions log after this step completes.

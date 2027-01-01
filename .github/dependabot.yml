@@ -1,52 +1,30 @@
 # ============================================================
-# .github/dependabot.yml (ALL-REPOS)
+# SHARED STANDARD: DO NOT EDIT WITHOUT EXPLICIT AUTHORIZATION
+# SOURCE: https://github.com/pup-pack/templates
 # ============================================================
-# Updated: 2026-10-11
+# .github/dependabot.yml (ALL-REPOS)
+# REQ: To keep local changes, add CUSTOM to the line above.
+#      pup-up will then skip updates to this file.
+# ============================================================
+# Updated: 2026-12-31
 #
-# WHAT: A configuration file for automated dependency updates.
-#       Dependabot is a GitHub service that checks for newer versions
-#       of software dependencies used by a project.
-#       This YAML file tells Dependabot what to check and how often.
+# WHAT: Dependabot automatically checks for dependency updates
+#       and opens pull requests proposing changes.
 #
-# WHEN: Use in repositories that contain GitHub Actions workflows.
-#       This standard checks GitHub Actions dependencies only.
-#       Python dependencies are maintained separately using uv.
+# WHY: Keep dependencies current without manually tracking releases.
+#      Updates may include security, compatibility, and reliability fixes.
 #
-# TRIGGER: Dependabot checks for GitHub Actions updates quarterly.
-#          When updates are available, it creates pull requests (PRs)
-#          proposing changes for review.
+# HOW: Review proposed changes, verify automated checks pass,
+#      and merge appropriate updates.
 #
-# WHY: Professional projects depend on software maintained by others.
-#      Dependencies receive security fixes, compatibility updates,
-#      and reliability improvements over time.
-#      Dependabot helps identify available updates without requiring
-#      developers to check every dependency manually.
-#      Quarterly checks reduce maintenance interruptions while keeping
-#      project automation reasonably current.
-#
-# CI/CD: GitHub Actions workflows automate project checks and deployments.
-#        Dependabot helps maintain the actions used by those workflows.
-#        It proposes updates but does not automatically merge them.
-#
-# SKILLS: GitHub, Dependabot, dependency management, pull requests,
-#         software maintenance, supply-chain security, and CI/CD.
-#
-# TOOLS: Dependabot checks for updates and proposes pull requests.
-#        GitHub Actions runs the project's automated workflows.
-#
-# REQ: Repositories SHOULD track GitHub Actions updates automatically.
-# REQ: Proposed dependency updates SHOULD be reviewed before merging.
-#
-# OBS: GitHub Actions may be pinned to full commit SHAs for security.
-#      Dependabot supports updates to SHA-pinned actions.
-# OBS: Scheduled version updates are separate from security updates.
-#      Security updates may be proposed sooner when enabled.
-# OBS: Python dependencies are updated through the project's uv workflow.
+# OBS: This configuration manages GitHub Actions version updates.
+#      Python dependencies are maintained with uv.
+#      Security updates are managed separately in GitHub settings.
 #
 # SEE: https://docs.github.com/code-security/dependabot
 # ============================================================
 
-version: 2
+version: 2 # Dependabot configuration version
 
 updates:
   - package-ecosystem: "github-actions"
@@ -56,14 +34,19 @@ updates:
     directory: "/"
 
     schedule:
-      # WHY: Weekly checks keep executable CI dependencies reasonably current
-      # without creating daily maintenance noise.
+      # WHY: Regular checks keep executable CI dependencies reasonably current
+      # without creating excessive maintenance noise.
       interval: "weekly"
+
+    groups:
+      # WHY: One pull request for all actions is easier to review than one for each.
+      github-actions:
+        patterns: ["*"]
 
     commit-message:
       # WHY: Use a recognizable dependency prefix for filtering and history.
       prefix: "(deps)"
 
     cooldown:
+      # WHY: Align the dependency adoption delay with uv and prek.
       default-days: 7
-      # WHY: Match the 7-day cooldown used by uv exclude-newer and prek.

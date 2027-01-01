@@ -1,0 +1,68 @@
+# ============================================================
+# SHARED STANDARD SOURCE: https://github.com/pup-pack/templates
+# ============================================================
+# .github/workflows/sbom.yml (ALL-REPOS)
+# REQ: To keep local changes, add CUSTOM to the line above.
+#      pup-up will then skip updates to this file.
+# ============================================================
+# Updated: 2026-12-31
+#
+# WHY: Generate Software Bills of Materials (SBOMs) automatically.
+# REQ: Turn on the Dependency Graph in this repository's settings.
+#      If it is off, the workflow passes but logs a warning,
+#      and the dependencies are not submitted.
+# OBS: Uses PUP SBOM Generator. Find four JSON files in the workflow run's
+#      Artifacts section: two SBOMs and a generator record for each.
+# SEE: https://github.com/marketplace/actions/pup-sbom-generator
+#
+# ============================================================
+# === ACTIONS TAB NAME FOR THIS WORKFLOW ===
+# ============================================================
+
+name: SBOM
+
+# ============================================================
+# === TRIGGER ON ===
+# ============================================================
+
+on:
+  push:
+    branches: [main] # WHY: Refresh SBOM metadata after changes reach main.
+  workflow_dispatch: # WHY: Allow manual generation from the Actions tab.
+
+# ============================================================
+# === PERMISSIONS/CONCURRENCY/ENVIRONMENT ===
+# ============================================================
+
+# REQ: Dependency submission requires repository write permission.
+# WHY: The SPDX step submits its dependency snapshot to GitHub's
+# Dependency Graph. No secrets or broader repository permissions are needed.
+permissions:
+  contents: write
+
+concurrency:
+  group: sbom-${{ github.ref }}
+  cancel-in-progress: true
+  # WHY: Cancel a running action when new code is pushed to the same branch.
+
+# ============================================================
+# === JOBS ===
+# ============================================================
+
+jobs:
+
+  # ============================================================
+  # === ONE JOB: SBOM ===
+  # ============================================================
+
+  sbom:
+    runs-on: ubuntu-latest
+
+    steps:
+
+      # ============================================================
+      # === ONE JOB STEP: RUN SBOM GENERATOR ===
+      # ============================================================
+
+      - name: A1) Run pup sbom generator
+        uses: pup-pack/sbom-generator@0dea9387baec194974b1dbed526a4fa6412bff3d628e237cff9c3c772c55a92a # v0.1.0

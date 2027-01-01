@@ -1,40 +1,28 @@
 # ============================================================
-# .github/workflows/ci-python-zensical.yml (ALL-PY-SRC-REPOS)
+# SHARED STANDARD: DO NOT EDIT WITHOUT EXPLICIT AUTHORIZATION
+# SOURCE: https://github.com/pup-pack/templates
 # ============================================================
-# Updated: 2026-10-11
+# .github/workflows/ci-python-zensical.yml (ALL-PY-SRC-REPOS)
+# REQ: To keep local changes, add CUSTOM to the line above.
+#      pup-up will then skip updates to this file.
+# ============================================================
+# Updated: 2026-12-31
 #
-# WHAT: A GitHub Actions workflow that automatically checks project quality.
-#       GitHub Actions is GitHub's built-in project automation service.
-#       This YAML file tells GitHub what commands to run and when to run them.
-#
-# WHEN: Use for Python projects that also use Zensical to build a
-#       professional documentation website describing the project,
-#       its data, methods, processes, and results.
-#
-# TRIGGER: Runs automatically when changes are pushed to the main branch
-#          or a pull request targets main. It can also be started manually.
-#          GitHub runs the checks on a fresh, temporary computer.
-#
-# WHY: Automated checks catch errors early and help ensure that the project
-#      works consistently beyond the developer's own computer.
-#      This workflow checks project configuration, Python code, tests,
-#      and whether the Zensical documentation builds successfully.
-#
-# CI/CD: Continuous Integration (CI) automatically checks changes.
-#        Continuous Delivery/Deployment (CD) prepares or publishes work.
-#        This workflow performs CI only; it does not publish the website.
-#        A separate workflow handles deployment.
-#
-# SKILLS: Git, GitHub, GitHub Actions, CI/CD, automated testing,
-#         project automation, and documentation builds.
-#
-# REQ: Repository MUST contain .python-version.
+# WHY: Continuous Integration (CI) ensures repository hygiene,
+#      Python correctness, testing, and documentation builds.
 # REQ: CI MUST NOT introduce rules that are not reproducible locally.
-# REQ: CI MUST validate only; it never persists file changes or deploys docs.
+# OBS: CI validates only; it never persists file changes or deploys docs.
+# OBS: yamllint config lives at .github/.yamllint.yml (not repo root).
+
+# ============================================================
+# === ACTIONS TAB NAME FOR THIS WORKFLOW ===
 # ============================================================
 
-# Name shown in the repository Actions tab.
 name: CI (Python + Zensical)
+
+# ============================================================
+# === TRIGGER ON ===
+# ============================================================
 
 on:
   push:
@@ -43,37 +31,51 @@ on:
     branches: [main] # WHY: Validate pull requests before merge.
   workflow_dispatch: # WHY: Allow manual trigger from Actions tab.
 
+# ============================================================
+# === PERMISSIONS/CONCURRENCY/ENVIRONMENT ===
+# ============================================================
+
 permissions: # WHY: Least privilege; this job only needs repository read access.
   contents: read # WHY: CI validates repository contents and never pushes changes.
 
 concurrency:
   group: ci-python-zensical-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
-  # WHY: Cancel a running CI check when new code is pushed to the same branch.
+  # WHY: Cancel stale CI runs for the same workflow/ref when a newer commit arrives.
+  # OBS: Different PRs and branches still run independently.
 
 env:
-  PYTHONUNBUFFERED: "1" # WHY: Display Python output immediately in CI logs.
-  UV_FROZEN: "1" # WHY: Use the committed lockfile without updating it.
+  PYTHONUNBUFFERED: "1" # WHY: Real-time log output in CI.
+  PYTHONIOENCODING: "utf-8" # WHY: Consistent encoding across platforms.
+  UV_FROZEN: "1" # WHY: CI MUST use the committed lockfile without updating it.
+
+# ============================================================
+# === JOBS ===
+# ============================================================
 
 jobs:
+  # ============================================================
+  # === JOB: CI (CONTINUOUS INTEGRATION) ===
+  # ============================================================
+
   ci:
-    name: Repo checks and Zensical build
+    name: ci (continuous integration)
     runs-on: ubuntu-latest # WHY: Linux matches most production deployments.
     timeout-minutes: 30 # WHY: Fail fast if a step hangs unexpectedly.
 
     steps:
       # ============================================================
-      # A) ASSEMBLE: Checkout code and set up environment
+      # === STEPS: ASSEMBLE ===
       # ============================================================
 
       - name: A1) Checkout repository code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          persist-credentials: false
-        # WHY: Required so all subsequent steps can access repo files.
+          persist-credentials: false # WHY: Subsequent steps do not need Git credentials.
+          # WHY: Required so all subsequent steps can access repo files.
 
-      - name: A2) Install uv (with caching and uv.lock awareness)
-        uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+      - name: A2) Install uv (with caching)
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
           # WHY: Cache uv-managed artifacts for faster subsequent runs.
@@ -86,33 +88,34 @@ jobs:
         # OBS: uv manages the interpreter locally in the CI environment.
 
       - name: A4) Install dependencies from committed lockfile
-        run: uv sync --frozen
-        # WHY: Create the project environment exactly from the committed uv.lock.
-        # REQ: CI MUST fail rather than update a stale or incompatible lockfile.
+        run: uv sync --frozen # Use committed lockfile without updating it.
+        # WHY: Install all configured dependency groups from uv.lock.
 
       - name: A5) Show tool versions
         run: |
           uv --version
           uv run python --version
+          uv run python -m ruff --version
+          uv run ty --version
           if [ -f "zensical.toml" ]; then
             uv run python -m zensical --version
           fi
         # WHY: Version output makes CI logs easier to debug when tools change.
 
-      - name: A6) Run repository hooks on all files (prek)
+      - name: A6) Run repository git hooks on all files (prek)
         run: uvx prek run --all-files
         # WHY: Run the same repository hygiene checks used locally.
         # OBS: uvx runs prek independently of the project environment.
         # OBS: prek reads the repository's prek.toml configuration.
         # OBS: A clean commit should already pass without file changes.
-        # OBS: Autofixing hooks may modify the ephemeral CI checkout.
-        #      If they do, the hook runner fails because the committed files
+        # OBS: Autofixing git hooks may modify the ephemeral CI checkout.
+        #      If they do, the git hook runner fails because the committed files
         #      were not already in their required final state.
         # FIX: Run uvx prek run --all-files locally, review any autofixes,
         #      fix remaining issues by hand, then git add, commit, and push.
 
       # ============================================================
-      # B) BASELINE CHECKS: Tools not covered by hooks
+      # === STEPS: BASELINE CHECKS (NOT COVERED BY HOOKS) ===
       # ============================================================
       - name: B1) Validate pyproject.toml schema
         run: uvx "validate-pyproject[all]" pyproject.toml
@@ -123,29 +126,61 @@ jobs:
         continue-on-error: true
         # WHY: Catch type errors that Ruff does not check.
         # OBS: ty uses the installed project environment for analysis.
-        # OBS: Not included in hooks because it requires the full environment.
+        # OBS: Not included in git hooks because it requires the full environment.
         # OBS: continue-on-error keeps type checking non-blocking in this workflow.
 
-      # ============================================================
-      # C) COVERAGE & TESTING: Python tests
-      # ============================================================
-      - name: C1) Run pytest
-        run: uv run python -m pytest
-        # WHY: Confirm all Python tests pass in a clean CI environment.
-        # OBS: pytest config lives in pyproject.toml [tool.pytest.ini_options].
-        # OBS: Not included in hooks because tests can be slow.
+      - name: B3) Audit locked Python dependencies
+        id: dependency_audit
+        run: uv audit --frozen
+        continue-on-error: true
+        # WHY: Surface dependency advisories without blocking other checks.
+        # OBS: Reproduce locally with uv audit --frozen.
+
+      - name: B4) Flag an unsuccessful dependency audit
+        if: steps.dependency_audit.outcome == 'failure'
+        run: echo "::warning::Dependency audit found an issue or could not complete. See B3."
+        # WHY: Provide a clear warning when the dependency audit fails.
+        # OBS: This does not fail the workflow.
 
       # ============================================================
-      # D) DOCS: Build documentation without deployment
+      # === STEPS: COVERAGE & TESTING ===
+      # ============================================================
+      - name: C1) Run pytest
+        run: |
+          if [ -n "$(find tests -type f \( -name 'test_*.py' -o -name '*_test.py' \) 2>/dev/null)" ]; then
+            set +e
+            uv run python -m pytest
+            code=$?
+            set -e
+            if [ "$code" -eq 5 ]; then
+              echo "::notice title=No tests collected::pytest found no tests. Add at least one function named test_... to a file in tests/."
+              exit 0
+            fi
+            exit "$code"
+          else
+            echo "::notice title=Tests skipped::To run tests, add a tests/ folder to the project root with at least one test file, such as tests/test_example.py."
+            echo "Tests skipped. Add a tests/ folder with at least one test file, such as tests/test_example.py." >> "$GITHUB_STEP_SUMMARY"
+          fi
+        # WHY: Confirm all Python tests pass in a clean CI environment.
+        # WHY: Skip with a clear notice (not a failure) when the project has no tests yet.
+        # OBS: pytest exit code 5 means no tests were collected; treated as a notice.
+        # OBS: Failing tests still fail the workflow.
+        # OBS: pytest config lives in .pytest.toml.
+        # OBS: Not included in git hooks because tests can be slower.
+
+      # ============================================================
+      # === STEPS: DOCS BUILD, NO DEPLOYMENT ===
       # ============================================================
       - name: D1) Build documentation with Zensical
         run: |
           if [ -f "zensical.toml" ]; then
             uv run python -m zensical build
           else
-            echo "No zensical.toml found; skipping docs build."
+            echo "::notice title=Docs build skipped::To build docs, add zensical.toml to the project root folder."
+            echo "Docs build skipped. To build docs, add zensical.toml to the project root folder." >> "$GITHUB_STEP_SUMMARY"
           fi
         # WHY: Confirm documentation builds without errors.
         # OBS: This workflow builds only; deployment is handled separately.
+        # OBS: Skip with a clear notice when the project has no docs yet.
         # OBS: Conditional on zensical.toml so this workflow remains reusable
-        #      across Python-managed repositories that may not use Zensical.
+        #      across src-layout Python repos that do not require documentation.

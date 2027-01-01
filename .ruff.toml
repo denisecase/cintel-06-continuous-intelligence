@@ -1,73 +1,46 @@
 # ============================================================
+# SHARED STANDARD: DO NOT EDIT WITHOUT EXPLICIT AUTHORIZATION
+# SOURCE: https://github.com/pup-pack/templates
+# ============================================================
 # .ruff.toml (ALL-PY-SRC-REPOS)
+# REQ: To keep local changes, add CUSTOM to the line above.
+#      pup-up will then skip updates to this file.
 # ============================================================
-# Updated: 2026-10-11
+# Updated: 2026-12-31
 #
-# WHAT: A TOML configuration file for Ruff, a Python linter and formatter.
-#       Linting identifies potential errors and code quality issues.
-#       Formatting applies consistent code layout.
+# WHAT: Settings for Ruff, which checks and formats Python code.
 #
-# WHEN: Use in Python projects with a src/ package.
-#       Ruff reads this file automatically when checking or formatting code.
+# WHY: Catch real mistakes early and keep code readable,
+#      without arguing about style. The formatter owns layout.
 #
-# WHY: Maintain consistent Python code quality, formatting,
-#      import organization, and documentation standards.
+# REQ: Use Ruff's default rules, maintained by Astral,
+#      plus a few docstring rules: every module, class,
+#      and function explains what it does.
 #
-# HOW: Open a terminal in the repository root and run:
+# OBS: VS Code shows Ruff problems while you edit.
+#      The git hooks run the same checks before each commit.
 #
-#      uv run ruff check .
-#      uv run ruff format --check .
-#
-# TOOLS: Ruff checks Python code and formats source files.
-#        VS Code can display Ruff diagnostics while editing.
-#
-# SKILLS: Python, static analysis, linting, formatting,
-#         import organization, docstrings, and code quality.
-#
-# REQ: Use Ruff's default lint rules with additional docstring checks.
-#
-# OBS: Ruff reports violations of enabled rules.
-# OBS: Per-file exceptions accommodate different kinds of Python files.
-#
-# CUSTOM: Adjust rules and exceptions for project requirements.
+# HOW: uv run ruff check .
+#      uv run ruff format .
 # ============================================================
-
-
-# === PYTHON LINTING ===
 
 [lint]
-# WHY: Extend Ruff's default rules with documentation requirements.
 extend-select = [
-    "D", # WHY: Require Python docstrings.
+    "B",  # WHY: flake8-bugbear checks for likely bugs and design problems in Python code.
+    "D1",   # WHY: Modules, classes, and functions have docstrings.
+    "D417", # WHY: An Args section lists every argument.
+    "D419", # WHY: Docstrings are not empty.
 ]
-
-
-# === IMPORT ORGANIZATION ===
+# OBS: Other docstring rules (blank lines, punctuation, layout) are off.
 
 [lint.isort]
-# WHY: Sort plain imports and from-imports together within each section.
-force-sort-within-sections = true
-
-
-# === FILE-SPECIFIC EXCEPTIONS ===
+force-sort-within-sections = true # WHY: Sort imports alphabetically within each group.
 
 [lint.per-file-ignores]
-# WHY: Package initialization files may intentionally re-export imports.
-"src/**/__init__.py" = ["F401"]
-
-# WHY: Generated version modules should not be linted.
-"src/**/_version.py" = ["ALL"]
-
-# WHY: Tests do not require the same documentation rules as source modules.
-"tests/**/*.py" = ["D", "B018"]
-
-# WHY: Marimo notebooks may contain cell-scoped variables and bare returns
-#      that are appropriate for reactive notebook execution.
-"notebooks/**/*.py" = ["D", "PLR1711", "RUF059"]
-
-
-# === DOCSTRING CONVENTIONS ===
+"src/**/__init__.py" = ["F401"] # WHY: Package files may re-export imports.
+"src/**/_version.py" = ["ALL"]  # WHY: Generated file.
+"tests/**/*.py" = ["D", "B018"] # WHY: Test names explain the test.
+"notebooks/**" = ["D"]          # WHY: Notebooks explain themselves in Markdown cells.
 
 [lint.pydocstyle]
-# WHY: Use Google-style docstrings for Python documentation.
-convention = "google"
+convention = "google" # WHY: Google-style docstrings (Args:, Returns:).

@@ -1,54 +1,29 @@
 # ============================================================
 # zensical.toml (ALL-PY-REPOS)
 # ============================================================
-# Updated: 2026-10-11
+# Updated: 2026-12-06
 #
-# WHAT: A configuration file for building a professional project website.
-#       Zensical converts Markdown documentation into a navigable website.
-#       TOML is a human-readable data format commonly used for configuration.
-#       This file tells Zensical how to organize and present the website.
-#
-# WHEN: Use for projects that need a professional documentation website.
-#       Supports projects with or without a src/ Python application.
+# WHAT: Zensical builds the Markdown files in docs/ into a website in site/.
 #
 # WHY: Professional work must be communicated, not just completed.
-#      Documentation helps others understand the project's purpose,
-#      data, methods, processes, results, and conclusions.
-#      It makes the work easier to evaluate, reproduce, maintain, and reuse.
-#      A published website makes the work accessible beyond the developer's
-#      computer and provides a professional way to share accomplishments.
+#      A project website explains the purpose, methods, and results
+#      so others can evaluate, reproduce, and reuse the work.
 #
-# HOW: Write documentation in Markdown files under docs/.
-#      Zensical builds these files into a website under site/.
-#      GitHub Actions can automatically publish the website to GitHub Pages.
-#      The documentation stays associated with the project repository.
+# REQ: pyproject.toml docs dependency group includes zensical
+#      and mkdocstrings[python] (for the API page).
 #
-# CI/CD: Continuous Integration (CI) can verify that documentation builds.
-#        Continuous Deployment (CD) can publish the website automatically.
-#        This file configures Zensical; separate workflows handle CI/CD.
+# OBS: The menu is built from the files and folders in docs/.
+# OBS: Zensical's standard Markdown extensions are on:
+#      !!! notes, ??? collapsible notes, <details markdown>,
+#      mermaid diagrams, task lists, tabs, and code highlighting.
+# OBS: docs/api.md is generated from docstrings in src/.
+# OBS: The docs workflow publishes site/ to GitHub Pages.
 #
-# SKILLS: Technical writing, project documentation, Markdown, TOML,
-#         Zensical, GitHub Pages, CI/CD, and professional communication.
+# HOW: Build to check for errors, or preview in a browser
+#      (refreshes as files change; Ctrl+C stops):
 #
-# TOOLS: Markdown provides the documentation content.
-#        Zensical generates the website.
-#        GitHub Pages hosts the published website.
-#
-# REQ: pyproject.toml docs dependency group SHOULD include
-#      zensical and mkdocstrings[python].
-# OBS: API documentation is generated only when requested in Markdown.
-#
-# LOCAL TESTING: Build the documentation website to check for errors.
-#
-#   uv run python -m zensical build
-#
-# LOCAL PREVIEW: Start a local web server to see the documentation in a browser.
-#                Zensical automatically refreshes the site as files change.
-#
-#   uv run python -m zensical serve --open
-#
-# OBS: The preview runs at http://localhost:8000.
-#      Press Ctrl+C in the terminal to stop the server.
+#   uv run --group docs zensical build
+#   uv run --group docs zensical serve --open
 # ============================================================
 
 [project]
@@ -104,6 +79,7 @@ features = [
     "toc.follow", # WHY: Keep table of contents in sync with the current page.
     "toc.integrate", # WHY: Integrate table of contents into navigation.
 ]
+language = "en"
 
 # ============================================================
 # === Navigation ===

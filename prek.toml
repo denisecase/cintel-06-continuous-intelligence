@@ -1,43 +1,19 @@
 # ============================================================
-# prek.toml (ALL-PY-SRC-REPOS)
+# SHARED STANDARD: DO NOT EDIT WITHOUT EXPLICIT AUTHORIZATION
+# SOURCE: https://github.com/pup-pack/templates
 # ============================================================
-# Updated: 2026-10-11
-#
-# WHAT: A configuration file for automated Git hooks.
-#       Git tracks changes to project files and records them in commits.
-#       Git hooks are automated checks that run during Git operations.
-#       prek is a tool that runs these checks and can fix some problems.
-#       TOML is a human-readable data format commonly used for configuration.
-#       This file uses TOML to define which checks prek runs.
-#
-# WHEN: Use in professional Python projects to help maintain reliable,
-#       consistent code, data files, and project documentation.
-#
-# TRIGGER: Once installed, the hooks run automatically before Git commits.
-#          They can also be run manually or through GitHub Actions.
-#          Installing the local hooks is optional.
-#
-# WHY: Small mistakes, such as invalid data files, inconsistent formatting,
-#      unresolved merge conflicts, or accidentally committed large files,
-#      can cause problems later. Automated checks catch many of these
-#      mistakes early, reducing troubleshooting and improving collaboration.
-#
-# CI/CD: Local Git hooks check files before they are committed.
-#        Continuous Integration (CI) can run the same checks on GitHub
-#        after changes are pushed. This supports consistent project quality.
-#        These checks do not deploy or publish the project.
-#
-# SKILLS: Git, Git hooks, prek, automated validation, code quality,
-#         project automation, and CI/CD.
-#
-# TOOLS: prek runs the checks defined in this file.
-#        uvx runs prek without requiring a permanent installation.
-#        Individual hooks perform checks and sometimes fix files.
+# prek.toml (ALL-PY-SRC-REPOS)
+# REQ: To keep local changes, add CUSTOM to the line above.
+#      pup-up will then skip updates to this file.
+# ============================================================
+# Updated: 2026-12-31
 #
 # REQ: Professional Python projects SHOULD include Git hooks.
 # REQ: Checks MUST be reproducible locally and in CI.
-#
-# OBS: Related project configuration files include:
+# WHY: Catch common problems before they become part of the project.
+# OBS: prek runs these checks before a Git commit and can fix some problems.
+#      Installing the hooks locally is optional.
+# OBS: These hooks use and do NOT override:
 #      .editorconfig (whitespace and indentation conventions)
 #      .gitattributes (Git file and line-ending rules)
 #      pyproject.toml (Python tool settings)
@@ -49,13 +25,13 @@
 #
 # OPTIONAL RECOMMENDED USAGE (run hooks on all Git-tracked files):
 #
-#   git add -A
+#   git add .
 #   uvx prek run --all-files
 #
 # IF CHECKS FAIL: Some hooks automatically fix problems.
 #                 Review the changes, stage them, and run the checks again.
 #
-#   git add -A
+#   git add .
 #   uvx prek run --all-files
 #
 # OPTIONAL SKIP: Bypass local Git hooks when necessary.
@@ -171,7 +147,7 @@ name = "C3) Check for filename case conflicts"
 # ============================================================
 [[repos]]
 repo = "https://github.com/astral-sh/ruff-pre-commit"
-rev = "v0.17.2"
+rev = "v0.17.8"
 
 # === RUFF FORMAT PYTHON ===
 

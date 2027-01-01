@@ -1,44 +1,22 @@
 # ============================================================
-# .gitignore (ALL-REPOS)
+# SHARED STANDARD: DO NOT EDIT WITHOUT EXPLICIT AUTHORIZATION
+# SOURCE: https://github.com/pup-pack/templates
 # ============================================================
-# Updated: 2026-10-11
-#
-# WHAT: A Git configuration file that identifies files and directories
-#       that should not be included in the repository's version history.
-#       Git uses this file to determine which untracked files to ignore.
-#
-# WHEN: Use in professional repositories managed with Git.
-#       Git automatically applies these rules when working with files.
-#
-# WHY: Version the files we create and maintain for this project.
-#      Avoid tracking downloaded dependencies, generated output,
-#      temporary files, local settings, and sensitive information.
-#      Other projects maintain the source code and version history
-#      of their own dependencies.
-#
-# HOW: List file and directory patterns below.
-#      Patterns work across different languages, tools, and project types.
-#      Sections are organized by purpose for easier maintenance.
-#
-#      In VS Code, open the 'Outline view' in the Explorer sidebar to
-#      see and navigate the different sections of this file.
-#      Requires the recommended 'Comment Section Outline' extension
-#      (see .vscode/extensions.json).
-#
-# TOOLS: Git tracks changes to project files and maintains version history.
-#        .gitignore controls which untracked files Git ignores.
-#
-# SKILLS: Git, version control, repository management,
-#         file patterns, dependency management, and project maintenance.
+# .gitignore (ALL-REPOS + CUSTOM)
+# ============================================================
+# Updated: 2026-12-24
 #
 # REQ: All professional GitHub project repositories MUST include .gitignore.
 # REQ: Never commit secrets or private credentials.
-#
+# WHY: Keep generated artifacts, local state, secrets, temporary files,
+#      machine-specific files, and reproducible build output out of the repository.
 # OBS: .gitignore does not remove files already tracked by Git.
-# OBS: Dependency manifests and lockfiles should generally be committed
+# OBS: Commit dependency manifests and lockfiles,
 #      even when downloaded dependencies are ignored.
 # OBS: Patterns for unused tools or languages are generally harmless.
-#
+# OBS: In VS Code, use the Outline view to navigate the sections of this file.
+#      Requires the recommended 'Comment Section Outline' extension
+#      (see .vscode/extensions.json).
 # ALT: Repositories may customize ignores while preserving safety rules.
 # CUSTOM: Delete sections that are not needed for the project.
 # CUSTOM: Add project-specific patterns when necessary.
@@ -178,7 +156,8 @@ ehthumbs.db
 # WHY: Ignore logs and runtime output by default.
 # ALT: Explicitly re-include a specific log only when it is intentionally used
 # as project evidence.
-*.log
+# *.log
+# CUSTOM: Logs are not ignored; project.log is evidence that the project ran.
 logs/
 # !/project.log
 

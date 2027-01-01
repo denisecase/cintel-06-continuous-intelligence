@@ -1,30 +1,20 @@
 // ============================================================
-// .vscode/settings.json (ALL-REPOS)
+// SHARED STANDARD: DO NOT EDIT WITHOUT EXPLICIT AUTHORIZATION
+// SOURCE: https://github.com/pup-pack/templates
 // ============================================================
-// Updated: 2026-10-11
+// .vscode/settings.json (ALL-PY-SRC-REPOS)
+// REQ: To keep local changes, add CUSTOM to the line above.
+//      pup-up will then skip updates to this file.
+// ============================================================
+// Updated: 2026-12-31
 //
-// WHAT: A configuration file for project-specific VS Code editor settings.
-//       JSONC is JSON with comments, supported by VS Code configuration files.
-//       This file identifies preferred formatters for common file types.
-//
-// WHEN: Use in professional projects to share consistent editor conventions
-//       without requiring contributors to configure everything individually.
-//
-// WHY: Consistent formatting makes project files easier to read and maintain.
-//      Shared settings help contributors use appropriate formatting tools
-//      while avoiding unnecessary changes to their development environments.
-//
-// HOW: VS Code reads these settings when the project folder is opened.
-//      Formatting is not automatically triggered when files are saved.
-//      Users can explicitly request formatting when needed.
-//
-// SKILLS: VS Code, workspace settings, code formatting, JSONC,
-//         project configuration, and team collaboration.
-//
+// WHY: Share formatting tools without changing each person's environment.
 // REQ: Shared settings MUST NOT modify Python environments, terminals,
 //      execution commands, or other unrelated development behavior.
-//
-// OBS: External formatters should be recommended in extensions.json.
+// OBS: Files are not formatted automatically on save; format when needed.
+// OBS: Extends the ALL-REPOS settings with the Python formatter (Ruff)
+//      and the GitHub workflow schema for YAML validation.
+// OBS: Every formatter listed is recommended in extensions.json;
 //      VS Code's built-in JSON and JSONC formatters need no installation.
 // OBS: Language-specific formatter settings are listed alphabetically.
 // ============================================================
@@ -44,10 +34,21 @@
   "[markdown]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff"
+  },
   "[toml]": {
     "editor.defaultFormatter": "tamasfe.even-better-toml"
   },
   "[yaml]": {
     "editor.defaultFormatter": "redhat.vscode-yaml"
+  },
+
+  // WHY: Validate GitHub Actions workflow files against the official schema.
+  "yaml.schemas": {
+    "https://json.schemastore.org/github-workflow.json": [
+      ".github/workflows/*.yml",
+      ".github/workflows/*.yaml"
+    ]
   }
 }
